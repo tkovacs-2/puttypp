@@ -6,7 +6,7 @@
 - Multiple terminal sessions in single frame window.
   No background PuTTY processes, no window embedding.
   Everything is handled by single process.
-- Sign incoming data for not visible terminal sessions.
+- Signal incoming data for non-visible terminal sessions.
 - Prevent accidental paste of big clipboard data containing multi-line text.
 - Embedded `pterm` as ConPTY backend.
   The executable set in `Connection/ConPTY/Command` will be started and
@@ -17,8 +17,12 @@
   The codepage set in `Window/Translate/Remote character set` will be used to translate remote
   filenames from/to unicode. Default is UTF-8.
 - Find in terminal buffer.
-  Case insensitive search supports unicode characters using simple (single-character) case mapping,
-  No composite character and language specific mapping are done.
+  Case insensitive search supports unicode characters using simple (single-character) case mapping.
+  No composite-character and language-specific mapping are done.
+- Simultaneously visible sessions in the frame window by splitting into arbitrary pane layout.
+  Grab the tab of a session, drag over a terminal window to specify how to split and release to create a new pane.
+  Sessions can be moved among existing panes.
+  Panes can be merged together along the splits.
 
 #### Build:
 
@@ -28,8 +32,8 @@ Based on this and the original cmake files you can adapt for other environments.
 1. Install the `cmake`, `make`, `git` and `mingw64-<your arch>-gcc-core` Cygwin packages.
 2. Download PuTTY 0.85 source from [https://the.earth.li/~sgtatham/putty/0.85/putty-0.85.tar.gz](https://the.earth.li/~sgtatham/putty/0.85/putty-0.85.tar.gz)
    or through the release page [https://www.chiark.greenend.org.uk/~sgtatham/putty/releases/0.85.html](https://www.chiark.greenend.org.uk/~sgtatham/putty/releases/0.85.html)
-3. Extract it into same folder like this readme file.
-   A new folder name putty-0.85 should appear with the original PuTTY 0.85 source inside.
+3. Extract it into same folder as this readme file.
+   A new folder name `putty-0.85` should appear with the original PuTTY 0.85 source inside.
 4. Remove some files from the putty-0.85 folder, call:
    `rm putty-0.85/windows/version.rc2
  putty-0.85/windows/win-gui-seat.h`

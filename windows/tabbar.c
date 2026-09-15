@@ -491,6 +491,28 @@ static BOOL TabBarPlus_endDragging(HWND _hSelf)
     return FALSE;
 }
 
+static void TabBarPlus_dragMessageLoop() {
+    MSG msg;
+    while (_isDragging && GetMessageW(&msg, NULL, 0, 0)) {
+        switch (msg.message) {
+          case WM_KEYDOWN:
+            if (msg.wParam == VK_ESCAPE) {
+                HWND _hSelf = _isDragging;
+                TabBarPlus_endDragging(_hSelf);
+                if (_isDraggingOutside) {
+                    TabBarPlus_notify(_hSelf, TCN_OUTSIDE_CANCEL, _nTabDragged, NULL);
+                }
+            }
+          case WM_KEYUP:
+          case WM_SYSKEYDOWN:
+          case WM_SYSKEYUP:
+            break;
+          default:
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
 static LRESULT CALLBACK TabBarPlus_runProc(HWND hwnd, UINT Message, WPARAM wParam, LPARAM lParam)
 {
     HWND _hSelf = hwnd;
@@ -557,14 +579,15 @@ static LRESULT CALLBACK TabBarPlus_runProc(HWND hwnd, UINT Message, WPARAM wPara
                         {
                             SetCapture(hwnd);
                         }
+                        TabBarPlus_dragMessageLoop();
                     }
                 }
             }
             POINT p = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
             {
-                RECT r;
-                GetWindowRect(_hSelf, &r);
-                SendMessage(GetParent(_hSelf), WM_NCMOUSEMOVE, (WPARAM)HTCLIENT, MAKELPARAM(r.left+p.x, r.top+p.y));
+                POINT frame_p = p;
+                MapWindowPoints(_hSelf, frame_hwnd, &frame_p, 1);
+                SendMessage(frame_hwnd, WM_MOUSEMOVE, 0, MAKELPARAM(frame_p.x, frame_p.y));
             }
 
             if (_isDragging)
@@ -724,13 +747,28 @@ static LRESULT CALLBACK TabBarPlus_runProc(HWND hwnd, UINT Message, WPARAM wPara
             return TRUE;
         }
 
+        case WM_NCMOUSEMOVE:
+        {
+            POINT p = {GET_X_LPARAM(lParam), GET_Y_LPARAM(lParam)};
+            ScreenToClient(frame_hwnd, &p);
+            SendMessage(frame_hwnd, WM_MOUSEMOVE, 0, MAKELPARAM(p.x, p.y));
+            break;
+        }
+        case WM_NCLBUTTONDOWN:
+        case WM_NCRBUTTONDOWN:
+        {
+            NMHDR hdr;
+            hdr.hwndFrom = _hSelf;
+            hdr.code = NM_CLICK;
+            hdr.idFrom = TAB_BAR_NOTIFY_ID;
+            SendMessage(GetParent(_hSelf), WM_NOTIFY, 0, (LPARAM)(&hdr));
+            break;
+        }
         case WM_NCHITTEST:
         {
-            // Windows sends WM_MOUSEMOVE only in the strict tab zone.
-            // Around that we can only catch WM_NCHITTEST.
             LRESULT result = CallWindowProc(_tabBarDefaultProc, hwnd, Message, wParam, lParam);
             if (result == HTTRANSPARENT) {
-                SendMessage(GetParent(_hSelf), WM_NCMOUSEMOVE, (WPARAM)HTCLIENT, lParam);
+                result = HTBORDER;
             }
             return result;
         }

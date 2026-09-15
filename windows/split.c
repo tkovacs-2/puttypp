@@ -445,6 +445,24 @@ static void end_splitter_move() {
     }
 }
 
+static void splitter_message_loop() {
+    MSG msg;
+    while (dragging_splitter && GetMessageW(&msg, NULL, 0, 0)) {
+        switch (msg.message) {
+          case WM_KEYDOWN:
+            if (msg.wParam == VK_ESCAPE) {
+              end_splitter_move();
+            }
+          case WM_KEYUP:
+          case WM_SYSKEYDOWN:
+          case WM_SYSKEYUP:
+            break;
+          default:
+            DispatchMessageW(&msg);
+        }
+    }
+}
+
 static LRESULT CALLBACK splitter_move_proc(HWND hwnd, UINT message, WPARAM wparam, LPARAM lparam)
 {
     switch (message) {
@@ -478,10 +496,12 @@ static LRESULT CALLBACK splitter_proc(HWND hwnd, UINT message, WPARAM wparam, LP
         dragging_splitter = split;
         if (!drag_full_windows) {
             create_splitter_move(split);
+            InvalidateRect(hwnd, NULL, FALSE);
         }
         SetCapture(hwnd);
         SetCursor(split->splitter_cursor);
         notify_frame(SPLITTER_NOTIFY_ENTER_DRAG, hwnd);
+        splitter_message_loop();
         return 0;
 
       case WM_MOUSEMOVE: {

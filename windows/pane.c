@@ -7,6 +7,7 @@
 #include "panesizetip.h"
 #include "finddlg.h"
 #include "pane.h"
+#include "find/find.h"
 
 typedef struct Pane {
     TabBar tabbar;
@@ -16,6 +17,7 @@ typedef struct Pane {
     SizeTip size_tip;
     FindDlg finddlg;
     RECT rect;
+    FindMatchMask find_match_mask;
 } Pane;
 
 HWND create_term_hwnd(const RECT *rect, void *user_data);
@@ -46,6 +48,7 @@ Pane *pane_create(const RECT *rect, PaneSetIndexCallback set_index_callback) {
     size_tip_init(&pane->size_tip);
     finddlg_init(&pane->finddlg, pane);
     pane->rect = *rect;
+    find_match_mask_init(&pane->find_match_mask);
     return pane;
 }
 
@@ -57,6 +60,7 @@ void pane_destroy(Pane *pane) {
     DestroyWindow(term_hwnd);
     size_tip_uninit(&pane->size_tip);
     finddlg_uninit(&pane->finddlg);
+    find_match_mask_free(&pane->find_match_mask);
     free(pane);
 }
 
@@ -281,6 +285,12 @@ void pane_clear_active_session(Pane *pane) {
     pane->active_session = NULL;
 }
 
+void pane_restore_active_session(Pane *pane) {
+    int index = tab_bar_get_active_tab(&pane->tabbar);
+    assert(index >= 0);
+    pane->active_session = (WinGuiSession *)pointer_array_get(&pane->tabbar_data, index);
+}
+
 HDWP pane_pin_window(Pane *pane, HDWP hdwp) {
     return finddlg_pin_window(&pane->finddlg, hdwp);
 }
@@ -305,6 +315,10 @@ bool pane_get_finddlg_ignore_case(Pane *pane) {
 
 bool pane_get_finddlg_whole_word(Pane *pane) {
     return finddlg_get_whole_word(&pane->finddlg);
+}
+
+FindMatchMask *pane_get_find_match_mask(Pane *pane) {
+    return &pane->find_match_mask;
 }
 
 HWND pane_get_term_hwnd(Pane *pane) {

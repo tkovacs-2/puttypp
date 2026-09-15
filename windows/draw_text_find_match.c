@@ -25,6 +25,8 @@ static void wintw_draw_text_find_match(
     unsigned long attr, int lattr, truecolour tc)
 {
     static truecolour match_tc = {{true, 0, 0, 0}, {true, 255, 241, 0}};
+    WinGuiSession *wgs = container_of(tw, WinGuiSession, termwin);
+    FindMatchMask *find_match_mask = pane_get_find_match_mask(wgs->pane);
 
 #if 0
     if (attr & ATTR_ERASE) {
@@ -32,12 +34,12 @@ static void wintw_draw_text_find_match(
     }
 #endif
 
-    if (!find_match_mask.dirty || (attr & TDATTR_MASK & (~TATTR_COMBINING))) {
+    if (!find_match_mask->dirty || (attr & TDATTR_MASK & (~TATTR_COMBINING))) {
         wintw_draw_text(tw, x, y, text, len, attr, lattr, tc);
         return;
     }
     if (attr & TATTR_COMBINING) {
-        if (match_mask_check(&find_match_mask, y, x)) {
+        if (match_mask_check(find_match_mask, y, x)) {
             wintw_draw_text(tw, x, y, text, len, find_highlight_attr(attr), lattr, match_tc);
         } else {
             wintw_draw_text(tw, x, y, text, len, attr, lattr, tc);
@@ -53,9 +55,9 @@ static void wintw_draw_text_find_match(
     bool run_match = false;
 
     while (i < len) {
-        bool match = match_mask_check(&find_match_mask, y, col);
+        bool match = match_mask_check(find_match_mask, y, col);
         int text_step = get_utf16_text_step(text, len, i);
-        assert(!match || text_step == 1 || match_mask_check(&find_match_mask, y, col+1));
+        assert(!match || text_step == 1 || match_mask_check(find_match_mask, y, col+1));
         if (match != run_match) {
             if (i > 0) {
                 wintw_draw_text(tw, run_col, y, text + run_start, i - run_start,

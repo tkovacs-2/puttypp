@@ -3,6 +3,7 @@
 
 typedef struct Pane Pane;
 typedef struct WinGuiSession WinGuiSession;
+typedef struct FindMatchMask FindMatchMask;
 
 typedef void (*PaneSetIndexCallback)(WinGuiSession *wgs, int index);
 
@@ -32,6 +33,7 @@ int pane_get_scrollbar_track_pos(Pane *pane);
 WinGuiSession *pane_get_active_session(Pane *pane);
 WinGuiSession *pane_get_session(Pane *pane, int index);
 void pane_clear_active_session(Pane *pane);
+void pane_restore_active_session(Pane *pane);
 
 Pane *pane_get_from_tab_bar_hwnd(HWND hwnd);
 Pane *pane_get_from_term_hwnd(HWND hwnd);
@@ -53,6 +55,7 @@ void pane_hide_finddlg(Pane *pane);
 int pane_get_finddlg_text(Pane *pane, WCHAR *buffer, int buffer_chars);
 bool pane_get_finddlg_ignore_case(Pane *pane);
 bool pane_get_finddlg_whole_word(Pane *pane);
+FindMatchMask *pane_get_find_match_mask(Pane *pane);
 
 void pane_redraw_term(Pane *pane);
 

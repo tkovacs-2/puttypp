@@ -871,6 +871,32 @@ static void override_hostport_handlers(struct controlbox *ctrlbox) {
     }
 }
 
+static void config_alwaysontop_handler(dlgcontrol *ctrl, dlgparam *dp, void *data, int event)
+{
+    if (event == EVENT_REFRESH) {
+        for (int i = 0; i < dp->nctrltrees; i++) {
+            struct winctrl *c = winctrl_findbyctrl(dp->controltrees[i], ctrl);
+            if (c) {
+                CheckDlgButton(dp->hwnd, c->base_id, ctrl->context.i);
+                EnableWindow(GetDlgItem(dp->hwnd, c->base_id), FALSE);
+            }
+        }
+    }
+}
+
+static void override_alwaysontop_handler(HWND parent, struct controlbox *ctrlbox)
+{
+    struct controlset *s = ctrl_getset(ctrlbox, "Window/Behaviour", "main", NULL);
+    for (int i = 0; i < s->ncontrols; i++) {
+        dlgcontrol *c = s->ctrls[i];
+        if (c->type == CTRL_CHECKBOX && c->context.i == CONF_alwaysontop) {
+            c->context.i = (GetWindowLongPtr(parent, GWL_EXSTYLE) & WS_EX_TOPMOST) ? TRUE : FALSE;
+            c->handler = config_alwaysontop_handler;
+            break;
+        }
+    }
+}
+
 static void add_conpty_config_panel(struct controlbox *ctrlbox)
 {
     struct controlset *s;
@@ -935,6 +961,7 @@ bool do_config_pp(HWND parent, Conf *conf, const char **session_name)
 
     pds->dp->shortcuts['g'] = true;          /* the treeview: `Cate&gory' */
     override_hostport_handlers(pds->ctrlbox);
+    override_alwaysontop_handler(parent, pds->ctrlbox);
     ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "PuTTYConfigBox",
                          parent, GenericMainDlgProc, pds);
     if (ret) {
@@ -976,7 +1003,8 @@ bool do_reconfig_pp(HWND parent, Conf *conf, const char **session_name, int prot
 
     pds->dp->shortcuts['g'] = true;          /* the treeview: `Cate&gory' */
 
-    set_session_name(*session_name, pds->ctrlbox);
+    set_session_name(dupstr(*session_name), pds->ctrlbox);
+    override_alwaysontop_handler(parent, pds->ctrlbox);
     ret = ShinyDialogBox(hinst, MAKEINTRESOURCE(IDD_MAINBOX), "PuTTYConfigBox",
                          parent, GenericMainDlgProc, pds);
     if (ret) {
