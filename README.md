@@ -48,6 +48,7 @@ In some folders there is unit test for the given component:
 
 - `sftptest` in `windows/sftp/test`
 - `findtest` in `windows/find/test`
+- `frametest` in `windows/test`
 
 To build and run them:
 
@@ -55,7 +56,7 @@ To build and run them:
 2. `cd windows/<...>/test`
 3. `make -f Makefile.mgw TOOLPATH=i686-w64-mingw32- <testname>.exe`
 4. `./<testname>.exe`
-5. `../../memleak/memleak.sh <testname>.exe`
+5. `../../memleak/memleak.sh <testname>.exe` (adjust the relative path to `memleak` as needed)
 
 The `memleak.sh` is a memory-leak checker. It uses GDB to intercept calls to `malloc`, `calloc`, `realloc`, and `free` in `msvcrt.dll`.
 It reports allocation IDs that were never freed (leaks) and addresses of `free` calls with no matching allocation (unmatched frees).
