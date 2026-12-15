@@ -14,7 +14,11 @@ while read ADDRESS OPERATION ID; do
     fi
     ADDRESSES[$ADDRESS]=$ID
   elif [[ "$OPERATION" == "free" ]]; then
-    unset ADDRESSES[$ADDRESS]
+    if [[ -n "${ADDRESSES[$ADDRESS]}" ]]; then
+      unset ADDRESSES[$ADDRESS]
+    else
+      echo "Unmatched free: $ADDRESS"
+    fi
   else
     echo "Wrong operation: $ADDRESS $OPERATION $ID"
   fi

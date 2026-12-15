@@ -1,0 +1,10 @@
+
+CC = $(TOOLPATH)gcc
+
+CFLAGS = -Wall -O0 -std=gnu99 -Wvla -g
+
+gdbtest.exe: gdbtest.c
+	$(CC) $(CFLAGS) -o $@ $^
+
+clean:
+	rm -rf gdbtest.exe

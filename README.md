@@ -38,21 +38,29 @@ Based on this and the original cmake files you can adapt for other environments.
 6. `cd windows`
 7. `make -f Makefile.mgw TOOLPATH=<your arch>-w64-mingw32- putty++.exe`
 
-#### Build and run unittests for SFTP backend and find:
+#### Build and run unit tests:
+
+In some folders there is unit test for the given component:
+
+- `sftptest` in `windows/sftp/test`
+- `findtest` in `windows/find/test`
+
+To build and run them:
 
 1. Install the `gdb` Cygwin package.
-2. `cd windows/<sftp or find>/test`
-3. `make -f Makefile.mgw TOOLPATH=i686-w64-mingw32- <sftp or find>test.exe`
-4. `./<sftp or find>test.exe`
-5. `../../memleak/memleak.sh <sftp or find>test.exe`
+2. `cd windows/<...>/test`
+3. `make -f Makefile.mgw TOOLPATH=i686-w64-mingw32- <testname>.exe`
+4. `./<testname>.exe`
+5. `../../memleak/memleak.sh <testname>.exe`
 
-The `memleak.sh` is a memory leak detector by catching the calls for malloc/realloc/free in `msvcrt.dll` using on gdb.
-It will print the id-s of the allocations which were not freed. You have to search the id-s
-in the generated `memleak.out` file to see the call stack of the problematic allocations.
+The `memleak.sh` is a memory-leak checker. It uses GDB to intercept calls to `malloc`, `calloc`, `realloc`, and `free` in `msvcrt.dll`.
+It reports allocation IDs that were never freed (leaks) and addresses of `free` calls with no matching allocation (unmatched frees).
+To see call stacks, look up those IDs and addresses in the generated `memleak.out` file.
 
-Using gdb for memory leak detection is a simple way but quite fragile.
-Need to know where the malloc/realloc functions return, but unfortunately this depends on the exact version of `msvcrt.dll`.
+Using GDB for memory-leak detection is a simple way, but quite fragile.
+Need to know where the `malloc`, `calloc`, `realloc` functions return, but unfortunately this depends on the exact version of `msvcrt.dll`.
 This means most probably the `memleak.gdb` gdb script won't work out of the box for you.
-You need to find the offset of `ret` instuction of malloc/realloc using the disassembly feature of gdb and upadate the memleak.gdb.
-There is a special testcase called `tc_memleak_gdb` in `sftp/test/main.c` to check if the offsets are right and the `memleak.gdb` works well.
-Also currently `memleak.gdb` supports only i686 architecture and not x86_64.
+You need to find the offset of `ret` instruction in `malloc`, `calloc`, `realloc` using the disassembly feature of GDB and update the `memleak.gdb` accordingly.
+The special test `gdbtest` in `windows/memleak` is to check if the offsets are correct. If they are, the lines marked by comments in `gdbtest.c` appear in `memleak.out`.
+
+Currently `memleak.gdb` supports only i686 architecture, not x86_64.
